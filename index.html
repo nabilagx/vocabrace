@@ -689,14 +689,14 @@
     }
 
     .pad-steer {
-      width: 45%;
-      min-width: 110px;
-      height: 82%;
-      max-height: 220px;
+      width: 48%;
+      min-width: 120px;
+      height: 86%;
+      max-height: 240px;
       background: linear-gradient(180deg, #3c227a 0%, #24124d 100%);
-      font-size: clamp(26px, 5vw, 44px);
+      font-size: clamp(28px, 6vw, 52px);
     }
-    .pad-steer span.sub { font-size: 10px; color: #d8c8ff; }
+    .pad-steer span.sub { font-size: 11px; color: #d8c8ff; }
 
     .pad-jump {
       width: 46%;
@@ -901,8 +901,7 @@
 
           <div class="controls-legend">
             <div><span class="key">A/D</span> atau <span class="key">◀ ▶</span> Belok &amp; pindah jalur</div>
-            <div><span class="key">SPACE</span> Lompat jurang / atap truk</div>
-            <div><span class="key">W/SHIFT</span> Turbo boost</div>
+            <div><span class="key">W/SHIFT</span> Turbo boost (opsional)</div>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; border-top:2px dashed #442b78; padding-top:8px;">
@@ -1021,8 +1020,7 @@
         <button class="pad-btn pad-steer" id="btn-ctrl-right">▶<span class="sub">KANAN</span></button>
       </div>
       <div class="ctrl-zone right">
-        <button class="pad-btn pad-jump" id="btn-ctrl-jump">▲<span style="font-size:12px;">LOMPAT</span></button>
-        <button class="pad-btn pad-boost" id="btn-ctrl-boost">⚡<span style="font-size:12px;">BOOST</span></button>
+        <button class="pad-btn pad-boost" id="btn-ctrl-boost" style="width:72%; max-width:180px;">⚡<span style="font-size:12px;">BOOST</span></button>
       </div>
     </div>
   </div>
@@ -1334,7 +1332,6 @@
 
           bindTouchPad('btn-ctrl-left', () => sendCtrl(conn, 'left', true), () => sendCtrl(conn, 'left', false));
           bindTouchPad('btn-ctrl-right', () => sendCtrl(conn, 'right', true), () => sendCtrl(conn, 'right', false));
-          bindTouchPad('btn-ctrl-jump', () => sendCtrl(conn, 'jump', true), () => sendCtrl(conn, 'jump', false));
           bindTouchPad('btn-ctrl-boost', () => sendCtrl(conn, 'boost', true), () => sendCtrl(conn, 'boost', false));
 
           // Gyro / Tilt Steering setup
@@ -1545,7 +1542,6 @@
               if (msg.action === 'left') inputState.left = msg.pressed;
               if (msg.action === 'right') inputState.right = msg.pressed;
               if (msg.action === 'boost') inputState.boost = msg.pressed;
-              if (msg.action === 'jump' && msg.pressed) triggerJump();
             }
           });
 
@@ -1584,9 +1580,9 @@
 
     const OBSTACLE_TYPES = ['GATE', 'GAP', 'TRUCK', 'FORK'];
     const OBSTACLE_META = {
-      GATE:  { label: '🧱 2 TEMBOK (CANVAS vs BATA)', hint: 'Tabrak tembok arti yang BENAR!' },
-      GAP:   { label: '🕳️ LOMPAT JURANG / RETAKAN', hint: 'Pilih jalur benar & TEKAN LOMPAT (SPACE)!' },
-      TRUCK: { label: '🚚 ATAP TRUK PIXEL', hint: 'Arahkan ke jalur benar & LOMPAT ke atap truk!' },
+    const OBSTACLE_TYPES = ['GATE', 'FORK'];
+    const OBSTACLE_META = {
+      GATE:  { label: '🧱 2 TEMBOK (CANVAS vs BATA)', hint: 'Belok & tabrak tembok arti yang BENAR!' },
       FORK:  { label: '🔀 PERSIMPANGAN JALAN', hint: 'Belok ke papan arah yang sesuai arti!' }
     };
 
@@ -1837,28 +1833,14 @@
 
       const playerSide = game.playerX <= 0 ? -1 : 1;
       const rightLane = playerSide === obs.correctSide;
-      const jumpedHigh = game.playerY > 14;
-      let success = false;
-      let failReason = '';
-
-      if (obs.type === 'GATE' || obs.type === 'FORK') {
-        success = rightLane;
-        failReason = rightLane ? '' : 'Salah jalur!';
-      } else if (obs.type === 'GAP') {
-        if (rightLane && jumpedHigh) success = true;
-        else if (!rightLane) failReason = 'Jalur salah!';
-        else failReason = 'Lupa lompat jurang!';
-      } else if (obs.type === 'TRUCK') {
-        if (rightLane && jumpedHigh) success = true;
-        else if (!rightLane) failReason = 'Jalur truk salah!';
-        else failReason = 'Harus lompat ke atap truk!';
-      }
+      const success = rightLane;
+      const failReason = rightLane ? '' : 'Salah jalur!';
 
       game.totalAnswered++;
 
       if (success) {
         game.correctCount++;
-        const pts = (obs.type === 'GAP' || obs.type === 'TRUCK') ? 150 : 100;
+        const pts = 100;
         game.score += pts * game.combo;
         game.combo = Math.min(8, game.combo + 1);
         game.maxCombo = Math.max(game.maxCombo, game.combo);
@@ -2253,7 +2235,6 @@
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') inputState.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') inputState.right = true;
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Shift') inputState.boost = true;
-      if (e.key === ' ' || e.code === 'Space') triggerJump();
     });
 
     window.addEventListener('keyup', (e) => {
