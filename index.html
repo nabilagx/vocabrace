@@ -653,19 +653,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
       padding: 10px 0;
     }
 
     .ctrl-zone {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 12px;
-      flex: 1;
       height: 100%;
     }
-    .ctrl-zone.left { justify-content: flex-start; }
-    .ctrl-zone.right { justify-content: flex-end; }
+    .ctrl-zone.left { flex: 1; justify-content: flex-start; }
+    .ctrl-zone.center { flex: 0.72; justify-content: center; }
+    .ctrl-zone.right { flex: 1; justify-content: flex-end; }
 
     .pad-btn {
       font-family: var(--pixel-font);
@@ -689,8 +690,9 @@
     }
 
     .pad-steer {
-      width: 48%;
-      min-width: 120px;
+      width: 100%;
+      max-width: 240px;
+      min-width: 100px;
       height: 86%;
       max-height: 240px;
       background: linear-gradient(180deg, #3c227a 0%, #24124d 100%);
@@ -708,10 +710,11 @@
       font-size: clamp(16px, 2.8vw, 22px);
     }
     .pad-boost {
-      width: 44%;
-      min-width: 104px;
-      height: 82%;
-      max-height: 220px;
+      width: 100%;
+      max-width: 150px;
+      min-width: 84px;
+      height: 68%;
+      max-height: 170px;
       background: linear-gradient(180deg, #ff3c8f 0%, #b5175f 100%);
       font-size: clamp(14px, 2.4vw, 20px);
     }
@@ -1017,10 +1020,12 @@
     <div class="ctrl-body">
       <div class="ctrl-zone left">
         <button class="pad-btn pad-steer" id="btn-ctrl-left">◀<span class="sub">KIRI</span></button>
-        <button class="pad-btn pad-steer" id="btn-ctrl-right">▶<span class="sub">KANAN</span></button>
+      </div>
+      <div class="ctrl-zone center">
+        <button class="pad-btn pad-boost" id="btn-ctrl-boost">⚡<span style="font-size:11px;">BOOST</span></button>
       </div>
       <div class="ctrl-zone right">
-        <button class="pad-btn pad-boost" id="btn-ctrl-boost" style="width:72%; max-width:180px;">⚡<span style="font-size:12px;">BOOST</span></button>
+        <button class="pad-btn pad-steer" id="btn-ctrl-right">▶<span class="sub">KANAN</span></button>
       </div>
     </div>
   </div>
@@ -1842,7 +1847,7 @@
         game.score += pts * game.combo;
         game.combo = Math.min(8, game.combo + 1);
         game.maxCombo = Math.max(game.maxCombo, game.combo);
-        game.baseSpeed = Math.min(265, 135 + Math.floor(game.score / 400) * 14);
+        // Keep base speed constant for relaxed learning; only boost accelerates
         game.flashColor = '#06d6a0';
         game.flashAlpha = 0.25;
         Sound.playCorrect();
