@@ -177,12 +177,12 @@
     .hud-stats {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      background: rgba(10, 6, 22, 0.85);
+      gap: 6px;
+      background: rgba(10, 6, 22, 0.9);
       border: 3px solid #fff;
-      padding: 8px 12px;
+      padding: 10px 14px;
       border-radius: 6px;
-      font-size: 10px;
+      font-size: 12px;
       box-shadow: 0 4px 0 rgba(0,0,0,0.45);
     }
     .hud-stats .val { color: var(--yellow); }
@@ -216,10 +216,51 @@
       display: block;
     }
     #target-word {
-      font-size: clamp(16px, 2.7vw, 26px);
+      font-size: clamp(20px, 3.4vw, 34px);
       color: #fff;
       text-shadow: 3px 3px 0 var(--magenta);
       letter-spacing: 1px;
+    }
+    #obstacle-hint {
+      font-family: 'VT323', sans-serif;
+      font-size: 24px;
+      color: var(--yellow);
+      margin-top: 3px;
+    }
+    /* Crisp bottom lane choice banner for crystal-clear reading */
+    #lane-choices-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 12px;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto 6px;
+    }
+    .lane-choice-pill {
+      flex: 1;
+      background: rgba(12, 6, 28, 0.92);
+      border: 3px solid var(--cyan);
+      border-radius: 8px;
+      padding: 8px 14px;
+      text-align: center;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
+    }
+    .lane-choice-pill.right { border-color: var(--yellow); }
+    .lane-choice-dir {
+      display: block;
+      font-size: 9px;
+      color: var(--cyan);
+      margin-bottom: 3px;
+    }
+    .lane-choice-pill.right .lane-choice-dir { color: var(--yellow); }
+    .lane-choice-text {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: clamp(16px, 2.3vw, 24px);
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow: 0 2px 0 #000;
     }
     #obstacle-hint {
       font-family: var(--vt-font);
@@ -729,11 +770,48 @@
       border-radius: 4px;
     }
 
-    @media (orientation: portrait) {
-      .rotate-hint { display: block; }
-      .ctrl-body { flex-direction: column; }
-      .ctrl-zone { width: 100%; justify-content: center !important; }
-      .pad-steer, .pad-jump, .pad-boost { height: 120px; width: 46%; }
+    /* Manual PIN Entry Overlay for Phone Mode */
+    #pin-join-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at center, #251347 0%, #0d061a 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #pin-join-overlay.active { display: flex; }
+    .pin-join-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 22px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #pin-join-input {
+      width: 100%;
+      text-align: center;
+      font-family: var(--pixel-font);
+      font-size: 26px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      padding: 12px;
+      background: #0a0414;
+      color: var(--yellow);
+      border: 4px solid var(--cyan);
+      border-radius: 8px;
+      outline: none;
+    }
+    #pin-join-input::placeholder { color: #4e3b7a; letter-spacing: 2px; font-size: 18px; }
+    #pin-join-error {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--red);
+      min-height: 18px;
     }
   </style>
 </head>
@@ -769,72 +847,86 @@
         <div class="status-badge waiting" id="hud-conn-badge">⌨️ KEYBOARD</div>
       </div>
     </div>
+
+    <!-- High-clarity bottom lane choice cards (sharp DOM text, never blurry) -->
+    <div id="lane-choices-hud">
+      <div class="lane-choice-pill left">
+        <span class="lane-choice-dir">◀ JALUR KIRI (A)</span>
+        <div class="lane-choice-text" id="hud-left-choice">-</div>
+      </div>
+      <div class="lane-choice-pill right">
+        <span class="lane-choice-dir">JALUR KANAN (D) ▶</span>
+        <div class="lane-choice-text" id="hud-right-choice">-</div>
+      </div>
+    </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Feedback Toast -->
   <div id="feedback-toast">
-    <div id="toast-main">BENAR!</div>
+    <div id="toast-main"></div>
     <span class="note-line" id="toast-note"></span>
   </div>
 
-  <!-- ===================== START MENU OVERLAY ===================== -->
+  <!-- ===================== MAIN MENU OVERLAY ===================== -->
   <div class="overlay" id="menu-overlay">
     <div class="pixel-box menu-card">
-      <h1 class="game-title">PIXEL VOCAB<br>RACER</h1>
-      <div class="subtitle">16-Bit TOEFL Vocabulary Turbo Challenge</div>
+      <h1 class="game-title">PIXEL VOCAB RACER</h1>
+      <div class="subtitle">16-Bit TOEFL Racing • Multi-Part Edition</div>
 
       <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:10px;">
         <button class="pixel-btn primary" id="btn-start">▶ MULAI BALAP</button>
+        <button class="pixel-btn green" id="btn-open-phone-mode">📱 MODE HP (INPUT PIN)</button>
         <button class="pixel-btn gold" id="btn-import-open">+ IMPORT VOCAB JSON</button>
         <button class="pixel-btn secondary" id="btn-menu-theme">SKY: SUNSET</button>
         <button class="pixel-btn small" id="btn-menu-mute">SFX: ON</button>
       </div>
 
       <div class="menu-grid">
-        <!-- Left: Part Selector, Mode Selector & Controls -->
         <div class="menu-panel">
           <div>
-            <span class="field-label">PILIH PART KOSAKATA</span>
+            <span class="field-label">📚 PILIH PART KOSAKATA</span>
             <div class="part-row">
-              <select class="pixel-select" id="part-select"></select>
-              <button class="pixel-btn danger small" id="btn-delete-part" title="Hapus Part Kustom">HAPUS</button>
+              <select id="part-select" class="pixel-select"></select>
+              <button class="pixel-btn danger small" id="btn-delete-part" title="Hapus Part Kustom">🗑</button>
             </div>
           </div>
 
           <div>
-            <span class="field-label">MODE PERMAINAN</span>
+            <span class="field-label">🎮 PILIH MODE PERMAINAN</span>
             <div class="mode-toggle">
-              <button class="mode-btn active" id="mode-stage">🏁 STAGE CLEAR<br><span style="font-family:var(--vt-font);font-size:15px;">1x per kata</span></button>
-              <button class="mode-btn" id="mode-endless">♾️ ENDLESS<br><span style="font-family:var(--vt-font);font-size:15px;">Arcade High Score</span></button>
+              <button class="mode-btn active" id="mode-stage">🏁 STAGE / PART<br><span style="font-size:7px; opacity:0.8;">1x per kata</span></button>
+              <button class="mode-btn" id="mode-endless">♾️ ENDLESS<br><span style="font-size:7px; opacity:0.8;">Kejar High Score</span></button>
             </div>
           </div>
 
           <div class="controls-legend">
-            <div><span class="key">A/D</span> / <span class="key">◀/▶</span> Belok &nbsp; <span class="key">SPACE</span> Lompat &nbsp; <span class="key">W/▲/SHIFT</span> Boost</div>
+            <div><span class="key">A/D</span> atau <span class="key">◀ ▶</span> Belok &amp; pindah jalur</div>
+            <div><span class="key">SPACE</span> Lompat jurang / atap truk</div>
+            <div><span class="key">W/SHIFT</span> Turbo boost</div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-top:2px dashed #442b78; padding-top:8px;">
-            <div style="font-family:var(--vt-font); font-size:19px; color:#a8ffde;">
-              Best: <span id="menu-best-score">0</span> | History: <span id="menu-history-count">0</span>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; border-top:2px dashed #442b78; padding-top:8px;">
+            <div style="font-family:var(--vt-font); font-size:18px; color:var(--yellow);">
+              BEST: <span id="menu-best-score">0</span> | RIWAYAT: <span id="menu-history-count">0</span>
             </div>
             <div style="display:flex; gap:6px;">
-              <button class="pixel-btn small green" id="btn-export-json">EXPORT JSON</button>
-              <button class="pixel-btn small secondary" id="btn-export-csv">EXPORT CSV</button>
+              <button class="pixel-btn small secondary" id="btn-export-json">JSON</button>
+              <button class="pixel-btn small gold" id="btn-export-csv">CSV</button>
             </div>
           </div>
         </div>
 
-        <!-- Right: PeerJS QR Pairing -->
         <div class="menu-panel qr-section">
-          <div style="font-size:10px; color:var(--cyan);">KONTROLER HP (P2P)</div>
+          <span class="field-label" style="margin-bottom:0;">📱 KONTROLER HP (PEERJS)</span>
           <div id="qrcode"></div>
           <div class="room-pin" id="room-pin-display">PIN: -----</div>
           <div class="status-badge waiting" id="conn-status">⏳ Menunggu HP...</div>
+
           <div class="custom-url-box">
-            <span class="field-label" style="margin:0; font-size:7px; color:#b8a8d8;">CUSTOM URL QR (GitHub Pages / Vercel)</span>
+            <span class="field-label" style="font-size:7px; margin-bottom:2px; text-align:left;">URL KUSTOM QR (OPSIONAL HTTPS)</span>
             <div class="custom-url-row">
-              <input type="text" class="pixel-input" id="custom-url-input" placeholder="https://user.github.io/game/" />
-              <button class="pixel-btn small secondary" id="btn-update-qr" style="padding:4px 7px; font-size:7px;">UPDATE</button>
+              <input type="text" id="custom-url-input" class="pixel-input" placeholder="https://namalu.github.io/..." />
+              <button class="pixel-btn small secondary" id="btn-update-qr">SET</button>
             </div>
           </div>
         </div>
@@ -846,10 +938,9 @@
   <div class="overlay hidden" id="import-overlay">
     <div class="pixel-box modal-card">
       <h2>+ IMPORT VOCAB JSON (MULTI-PART)</h2>
-      <p>Upload file <b>.json</b> atau paste JSON langsung. Mendukung <b>Format Part</b> maupun <b>Array lama</b>:</p>
-      <pre>{ "partName": "PDF1 - Part 1", "words": [ { "word": "UNDERGOING", "correct": "Mengalami", "wrong": "Menghindari", "note": "experiencing" } ] }</pre>
-      <div style="margin:6px 0;">
-        <input type="file" id="json-file-input" accept=".json,application/json" style="font-family:var(--vt-font); font-size:18px; color:#fff;" />
+      <p>Mendukung format Part baru (<code>{ "partName", "words": [...] }</code>), array dari Part, maupun array kata biasa.</p>
+      <div style="margin:8px 0;">
+        <input type="file" id="json-file-input" accept=".json,application/json" style="color:#a8ffde; font-family:var(--vt-font); font-size:18px;" />
       </div>
       <textarea id="json-input" placeholder="Paste JSON di sini..."></textarea>
       <div class="import-msg" id="import-msg"></div>
@@ -876,18 +967,31 @@
         <div class="stat-tile"><span class="k">COMBO TERBAIK</span><span class="v" id="end-combo">x1</span></div>
       </div>
 
-      <div style="font-size:9px; color:var(--cyan); text-align:left; margin-bottom:5px;">DAFTAR KATA SALAH:</div>
       <div id="missed-list"></div>
 
-      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
         <button class="pixel-btn green" id="btn-next-part" style="display:none;">⏭ LANJUT PART BERIKUTNYA</button>
-        <button class="pixel-btn gold" id="btn-drill-wrong" style="display:none;">↻ DRILL ULANG KATA SALAH</button>
+        <button class="pixel-btn gold" id="btn-drill-wrong" style="display:none;">🔁 DRILL KATA SALAH</button>
         <button class="pixel-btn primary" id="btn-restart">↻ MAIN LAGI</button>
-        <button class="pixel-btn secondary" id="btn-end-menu">MENU UTAMA</button>
+        <button class="pixel-btn secondary small" id="btn-end-export-json">EXPORT JSON</button>
+        <button class="pixel-btn gold small" id="btn-end-export-csv">EXPORT CSV</button>
+        <button class="pixel-btn small" id="btn-end-menu">MENU UTAMA</button>
       </div>
-      <div style="display:flex; justify-content:center; gap:8px;">
-        <button class="pixel-btn small green" id="btn-end-export-json">EXPORT JSON</button>
-        <button class="pixel-btn small secondary" id="btn-end-export-csv">EXPORT CSV</button>
+    </div>
+  </div>
+
+  <!-- ===================== MANUAL PIN ENTRY (MODE HP) ===================== -->
+  <div id="pin-join-overlay">
+    <div class="pixel-box pin-join-card">
+      <div style="font-size:15px; color:var(--cyan);">📱 MODE KONTROLER HP</div>
+      <div style="font-family:Arial, sans-serif; font-size:15px; color:#e0d7f5; line-height:1.4;">
+        Masukkan <b>5 digit kode PIN</b> yang tampil di layar laptop:
+      </div>
+      <input type="text" id="pin-join-input" maxlength="5" placeholder="PIN" autocomplete="off" />
+      <div id="pin-join-error"></div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="pixel-btn green" id="btn-pin-join-submit" style="flex:1; font-size:12px;">▶ HUBUNGKAN</button>
+        <button class="pixel-btn danger" id="btn-pin-join-back" style="font-size:10px;">BATAL</button>
       </div>
     </div>
   </div>
@@ -1197,135 +1301,19 @@
       const statusEl = document.getElementById('ctrl-status');
       const scoreEl = document.getElementById('ctrl-score');
       const livesEl = document.getElementById('ctrl-lives');
-      const gyroBtn = document.getElementById('btn-ctrl-gyro');
-      const calBtn = document.getElementById('btn-ctrl-cal');
-      const gyroWrap = document.getElementById('gyro-bar-wrap');
-      const gyroDot = document.getElementById('gyro-dot');
-      const gyroMsg = document.getElementById('gyro-msg');
-
-      let activeConn = null;
-      let gyroEnabled = false;
-      let gyroCalibrated = false;
-      let gyroNeutral = 0;
-      let lastTiltRaw = 0;
-      let gyroLeftSent = false;
-      let gyroRightSent = false;
-      const GYRO_DEADZONE = 8; // degrees
 
       function setStatus(cls, text) {
         statusEl.className = 'status-badge ' + cls;
         statusEl.textContent = text;
       }
 
-      function getOrientationAngle() {
-        if (screen.orientation && typeof screen.orientation.angle === 'number') {
-          return screen.orientation.angle;
-        }
-        return typeof window.orientation === 'number' ? window.orientation : 0;
-      }
-
-      function handleOrientation(e) {
-        if (!gyroEnabled) return;
-        const angle = getOrientationAngle();
-        // Use beta in landscape, gamma in portrait
-        let raw = 0;
-        if (angle === 90) raw = e.beta || 0;
-        else if (angle === -90 || angle === 270) raw = -(e.beta || 0);
-        else raw = e.gamma || 0;
-
-        lastTiltRaw = raw;
-        if (!gyroCalibrated) {
-          gyroNeutral = raw;
-          gyroCalibrated = true;
-        }
-
-        const delta = raw - gyroNeutral;
-        const clamped = Math.max(-35, Math.min(35, delta));
-        const pct = 50 + (clamped / 35) * 44;
-        gyroDot.style.left = pct + '%';
-        gyroMsg.textContent = `${Math.round(delta)}°`;
-
-        const wantLeft = delta < -GYRO_DEADZONE;
-        const wantRight = delta > GYRO_DEADZONE;
-
-        if (wantLeft || wantRight) gyroDot.style.background = '#00f5d4';
-        else gyroDot.style.background = '#ffd166';
-
-        if (activeConn && activeConn.open) {
-          if (wantLeft !== gyroLeftSent) {
-            gyroLeftSent = wantLeft;
-            activeConn.send({ type: 'input', action: 'left', pressed: wantLeft });
-          }
-          if (wantRight !== gyroRightSent) {
-            gyroRightSent = wantRight;
-            activeConn.send({ type: 'input', action: 'right', pressed: wantRight });
-          }
-        }
-      }
-
-      function stopGyro() {
-        gyroEnabled = false;
-        window.removeEventListener('deviceorientation', handleOrientation);
-        gyroBtn.textContent = '🎮 GYRO: OFF';
-        gyroBtn.classList.remove('green');
-        calBtn.style.display = 'none';
-        gyroWrap.classList.remove('active');
-        if (activeConn && activeConn.open) {
-          if (gyroLeftSent) activeConn.send({ type: 'input', action: 'left', pressed: false });
-          if (gyroRightSent) activeConn.send({ type: 'input', action: 'right', pressed: false });
-        }
-        gyroLeftSent = false;
-        gyroRightSent = false;
-      }
-
-      gyroBtn.addEventListener('click', async () => {
-        if (gyroEnabled) {
-          stopGyro();
-          return;
-        }
-        if (typeof DeviceOrientationEvent === 'undefined') {
-          gyroWrap.classList.add('active');
-          gyroMsg.textContent = 'N/A';
-          return;
-        }
-        try {
-          // iOS Safari 13+ permission check
-          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-            const res = await DeviceOrientationEvent.requestPermission();
-            if (res !== 'granted') {
-              gyroWrap.classList.add('active');
-              gyroMsg.textContent = 'DENIED';
-              return;
-            }
-          }
-          gyroEnabled = true;
-          gyroCalibrated = false;
-          window.addEventListener('deviceorientation', handleOrientation, true);
-          gyroBtn.textContent = '🎮 GYRO: ON';
-          gyroBtn.classList.add('green');
-          calBtn.style.display = 'inline-flex';
-          gyroWrap.classList.add('active');
-          gyroMsg.textContent = '0°';
-          if (navigator.vibrate) navigator.vibrate(30);
-        } catch (err) {
-          gyroWrap.classList.add('active');
-          gyroMsg.textContent = 'HTTPS!';
-        }
-      });
-
-      calBtn.addEventListener('click', () => {
-        gyroNeutral = lastTiltRaw;
-        gyroCalibrated = true;
-        gyroDot.style.left = '50%';
-        gyroMsg.textContent = '0°';
-        if (navigator.vibrate) navigator.vibrate(25);
-      });
-
       try {
+        if (peerInstance) {
+          try { peerInstance.destroy(); } catch (e) {}
+        }
         peerInstance = new Peer();
         peerInstance.on('open', () => {
           const conn = peerInstance.connect('pixel-vocab-' + roomId, { reliable: false });
-          activeConn = conn;
           conn.on('open', () => {
             setStatus('connected', '● Terhubung: ' + roomId);
             if (navigator.vibrate) navigator.vibrate(40);
@@ -1686,6 +1674,8 @@
       document.getElementById('target-word').textContent = vocab.word;
       document.getElementById('obstacle-label').textContent = OBSTACLE_META[type].label;
       document.getElementById('obstacle-hint').textContent = OBSTACLE_META[type].hint;
+      document.getElementById('hud-left-choice').textContent = game.obstacle.leftText;
+      document.getElementById('hud-right-choice').textContent = game.obstacle.rightText;
       updateHUD();
     }
 
@@ -2131,18 +2121,20 @@
           ctx.fillRect(Math.floor(lane.x - 2), by, 4, boxH);
           ctx.fillStyle = '#0d4a22';
           ctx.fillRect(bx, by - 6, boxW, Math.floor(boxH * 0.52));
-          ctx.strokeStyle = '#ffffff';
-          ctx.strokeRect(bx, by - 6, boxW, Math.floor(boxH * 0.52));
         }
 
-        if (p > 0.16) {
-          ctx.fillStyle = '#ffffff';
-          const fSize = Math.max(7, Math.min(13, Math.floor(14 * p)));
-          ctx.font = `bold ${fSize}px 'VT323', monospace`;
+        if (p > 0.14) {
+          const labelText = lane.text.slice(0, 18);
+          const fSize = Math.max(10, Math.min(20, Math.floor(21 * p)));
+          ctx.font = `bold ${fSize}px Arial, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          const textY = by + Math.floor(boxH * 0.24) + (obs.type === 'TRUCK' || obs.type === 'FORK' ? -4 : 0);
-          ctx.fillText(lane.text.slice(0, 18), lane.x, textY);
+          const textY = by + Math.floor(boxH * 0.25) + (obs.type === 'TRUCK' || obs.type === 'FORK' ? -4 : 0);
+          ctx.lineWidth = Math.max(2, Math.floor(3 * p));
+          ctx.strokeStyle = '#000000';
+          ctx.strokeText(labelText, lane.x, textY);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(labelText, lane.x, textY);
         }
       });
     }
@@ -2303,13 +2295,32 @@
 
     document.getElementById('btn-start').addEventListener('click', () => startGame());
     document.getElementById('btn-restart').addEventListener('click', () => startGame());
-    document.getElementById('btn-next-part').addEventListener('click', () => {
-      const idx = vocabParts.findIndex(p => p.id === selectedPartId);
-      if (idx >= 0 && idx < vocabParts.length - 1) {
-        selectedPartId = vocabParts[idx + 1].id;
-        renderPartDropdown();
-        startGame();
+
+    // Direct "MODE HP (INPUT PIN)" button so phones don't need QR scanning
+    const pinOverlay = document.getElementById('pin-join-overlay');
+    const pinInput = document.getElementById('pin-join-input');
+    const pinError = document.getElementById('pin-join-error');
+
+    document.getElementById('btn-open-phone-mode').addEventListener('click', () => {
+      pinError.textContent = '';
+      pinInput.value = '';
+      pinOverlay.classList.add('active');
+      setTimeout(() => pinInput.focus(), 100);
+    });
+    document.getElementById('btn-pin-join-back').addEventListener('click', () => {
+      pinOverlay.classList.remove('active');
+    });
+    document.getElementById('btn-pin-join-submit').addEventListener('click', () => {
+      const code = (pinInput.value || '').trim().toUpperCase();
+      if (code.length < 4) {
+        pinError.textContent = 'Masukkan kode PIN 5 karakter dari layar laptop!';
+        return;
       }
+      pinOverlay.classList.remove('active');
+      initClientController(code);
+    });
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-pin-join-submit').click();
     });
     document.getElementById('btn-drill-wrong').addEventListener('click', () => {
       if (game.missedWords.length > 0) {
